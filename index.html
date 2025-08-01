@@ -146,6 +146,24 @@
       transform: translateY(0);
     }
 
+    .btn-danger {
+      background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+      box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+
+    .btn-danger:hover {
+      box-shadow: 0 8px 25px rgba(220, 53, 69, 0.4);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+      box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+    }
+
+    .btn-success:hover {
+      box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+    }
+
     .table-container {
       overflow-x: auto;
       border-radius: 12px;
@@ -231,31 +249,52 @@
       left: 0;
     }
 
-    .status-indicator {
-      display: inline-block;
-      padding: 8px 16px;
-      border-radius: 20px;
+    .game-controls {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stats {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    .stats h3 {
+      color: #667eea;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+    }
+
+    .stat-item {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #667eea;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
       font-size: 0.9rem;
+      color: #6c757d;
       font-weight: 500;
-      margin: 5px;
-    }
-
-    .status-correct {
-      background: #d4edda;
-      color: #155724;
-      border: 1px solid #c3e6cb;
-    }
-
-    .status-partial {
-      background: #fff3cd;
-      color: #856404;
-      border: 1px solid #ffeaa7;
-    }
-
-    .status-wrong {
-      background: #f8d7da;
-      color: #721c24;
-      border: 1px solid #f5c6cb;
     }
 
     @media (max-width: 768px) {
@@ -290,6 +329,10 @@
         justify-content: center;
       }
 
+      .game-controls {
+        flex-direction: column;
+      }
+
       /* Hide table header text on mobile, show only icons */
       th span {
         display: none;
@@ -314,6 +357,48 @@
       from { opacity: 0; transform: translateY(20px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+      background: white;
+      margin: 15% auto;
+      padding: 30px;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      animation: modalSlideIn 0.3s ease;
+    }
+
+    @keyframes modalSlideIn {
+      from { transform: translateY(-50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal h3 {
+      color: #667eea;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 25px;
+    }
   </style>
 </head>
 <body>
@@ -333,6 +418,24 @@
           <li>"ถูก" = จำนวนตัวเลขที่ถูกต้อง (รวมตำแหน่งถูกด้วย)</li>
           <li>"ตำแหน่งถูก" = จำนวนตัวเลขที่ถูกต้องและอยู่ในตำแหน่งที่ถูกต้อง</li>
         </ul>
+      </div>
+
+      <div class="stats">
+        <h3><i class="fas fa-chart-bar"></i> สถิติเกม</h3>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-number" id="totalGuesses">0</div>
+            <div class="stat-label">จำนวนครั้งที่ทาย</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" id="correctGuesses">0</div>
+            <div class="stat-label">ทายถูก</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" id="gamesPlayed">0</div>
+            <div class="stat-label">เกมที่เล่น</div>
+          </div>
+        </div>
       </div>
 
       <div class="section fade-in">
@@ -356,16 +459,16 @@
         </div>
 
         <div class="table-container">
-                     <table id="opponentTable">
-             <thead>
-               <tr>
-                 <th><i class="fas fa-hashtag"></i><span> เลขที่เขาทาย</span></th>
-                 <th><i class="fas fa-check-circle"></i><span> ถูก</span></th>
-                 <th><i class="fas fa-crosshairs"></i><span> ตำแหน่งถูก</span></th>
-               </tr>
-             </thead>
-             <tbody></tbody>
-           </table>
+          <table id="opponentTable">
+            <thead>
+              <tr>
+                <th><i class="fas fa-hashtag"></i><span> เลขที่เขาทาย</span></th>
+                <th><i class="fas fa-check-circle"></i><span> ถูก</span></th>
+                <th><i class="fas fa-crosshairs"></i><span> ตำแหน่งถูก</span></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
         </div>
       </div>
 
@@ -387,22 +490,75 @@
         </div>
 
         <div class="table-container">
-                     <table id="myGuessTable">
-             <thead>
-               <tr>
-                 <th><i class="fas fa-hashtag"></i><span> เลขที่คุณทาย</span></th>
-                 <th><i class="fas fa-check-circle"></i><span> ถูก</span></th>
-                 <th><i class="fas fa-crosshairs"></i><span> ตำแหน่งถูก</span></th>
-               </tr>
-             </thead>
-             <tbody></tbody>
-           </table>
+          <table id="myGuessTable">
+            <thead>
+              <tr>
+                <th><i class="fas fa-hashtag"></i><span> เลขที่คุณทาย</span></th>
+                <th><i class="fas fa-check-circle"></i><span> ถูก</span></th>
+                <th><i class="fas fa-crosshairs"></i><span> ตำแหน่งถูก</span></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
         </div>
+      </div>
+
+      <div class="game-controls">
+        <button class="btn btn-success" onclick="newGame()">
+          <i class="fas fa-plus"></i> เกมใหม่
+        </button>
+        <button class="btn btn-danger" onclick="endGame()">
+          <i class="fas fa-stop"></i> จบเกม
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for end game confirmation -->
+  <div id="endGameModal" class="modal">
+    <div class="modal-content">
+      <h3><i class="fas fa-question-circle"></i> ยืนยันการจบเกม</h3>
+      <p>คุณแน่ใจหรือไม่ที่จะจบเกมและรีเซ็ตทุกอย่าง?</p>
+      <div class="modal-buttons">
+        <button class="btn btn-danger" onclick="confirmEndGame()">
+          <i class="fas fa-check"></i> ยืนยัน
+        </button>
+        <button class="btn" onclick="closeModal()">
+          <i class="fas fa-times"></i> ยกเลิก
+        </button>
       </div>
     </div>
   </div>
 
   <script>
+    // Game state
+    let gameStats = {
+      totalGuesses: 0,
+      correctGuesses: 0,
+      gamesPlayed: 0
+    };
+
+    // Load stats from localStorage
+    function loadStats() {
+      const saved = localStorage.getItem('gameStats');
+      if (saved) {
+        gameStats = JSON.parse(saved);
+        updateStatsDisplay();
+      }
+    }
+
+    // Save stats to localStorage
+    function saveStats() {
+      localStorage.setItem('gameStats', JSON.stringify(gameStats));
+    }
+
+    // Update stats display
+    function updateStatsDisplay() {
+      document.getElementById('totalGuesses').textContent = gameStats.totalGuesses;
+      document.getElementById('correctGuesses').textContent = gameStats.correctGuesses;
+      document.getElementById('gamesPlayed').textContent = gameStats.gamesPlayed;
+    }
+
     const mySecretInput = document.getElementById("mySecret");
     const opponentSecretInput = document.getElementById("opponentSecret");
 
@@ -417,6 +573,7 @@
     document.addEventListener('DOMContentLoaded', function() {
       const numberInputs = document.querySelectorAll('input[type="text"]');
       numberInputs.forEach(validateNumberInput);
+      loadStats();
     });
 
     function checkOpponentGuess() {
@@ -476,6 +633,8 @@
       let resultClass = "";
       if (position === secret.length) {
         resultClass = "match";
+        gameStats.correctGuesses++;
+        saveStats();
       } else if (totalCorrect > 0) {
         resultClass = "partial";
       } else {
@@ -488,6 +647,10 @@
         <td class="${resultClass}">${position}</td>
       `;
       table.appendChild(row);
+
+      gameStats.totalGuesses++;
+      updateStatsDisplay();
+      saveStats();
 
       document.getElementById("opponentGuess").value = "";
       showAlert(`ผลลัพธ์: ถูก ${totalCorrect} ตัว, ตำแหน่งถูก ${position} ตัว`, "success");
@@ -532,6 +695,57 @@
       document.getElementById("correctDigits").value = "";
       document.getElementById("correctPositions").value = "";
       showAlert("บันทึกการทายเรียบร้อยแล้ว", "success");
+    }
+
+    function newGame() {
+      // Clear all inputs and tables
+      document.getElementById("mySecret").value = "";
+      document.getElementById("opponentGuess").value = "";
+      document.getElementById("myGuess").value = "";
+      document.getElementById("correctDigits").value = "";
+      document.getElementById("correctPositions").value = "";
+      
+      document.getElementById("opponentTable").querySelector("tbody").innerHTML = "";
+      document.getElementById("myGuessTable").querySelector("tbody").innerHTML = "";
+      
+      gameStats.gamesPlayed++;
+      updateStatsDisplay();
+      saveStats();
+      
+      showAlert("เริ่มเกมใหม่แล้ว!", "success");
+    }
+
+    function endGame() {
+      document.getElementById("endGameModal").style.display = "block";
+    }
+
+    function confirmEndGame() {
+      // Reset everything
+      newGame();
+      
+      // Reset stats
+      gameStats = {
+        totalGuesses: 0,
+        correctGuesses: 0,
+        gamesPlayed: 0
+      };
+      updateStatsDisplay();
+      saveStats();
+      
+      closeModal();
+      showAlert("จบเกมและรีเซ็ตทุกอย่างเรียบร้อยแล้ว!", "success");
+    }
+
+    function closeModal() {
+      document.getElementById("endGameModal").style.display = "none";
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      const modal = document.getElementById("endGameModal");
+      if (event.target === modal) {
+        closeModal();
+      }
     }
 
     function showAlert(message, type) {
